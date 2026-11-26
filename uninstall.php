@@ -13,3 +13,8 @@
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
+
+$timestamp = wp_next_scheduled( 'xophz_bb_discord_sync_cron' );
+if ( $timestamp ) {
+	wp_unschedule_event( $timestamp, 'xophz_bb_discord_sync_cron' );
+}

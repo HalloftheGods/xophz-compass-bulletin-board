@@ -123,6 +123,19 @@ class Xophz_Compass_Bulletin_Board_CPT {
 				return current_user_can( 'edit_posts' );
 			}
 		) );
+
+		register_term_meta( self::TAXONOMY, 'discord_channel_id', array(
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'description'       => 'Mapped Discord forum channel snowflake ID for two-way sync',
+			'sanitize_callback' => function( $value ) {
+				return preg_replace( '/[^0-9]/', '', (string) $value );
+			},
+			'auth_callback'     => function() {
+				return current_user_can( 'manage_options' );
+			}
+		) );
 	}
 
 	/**

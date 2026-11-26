@@ -36,6 +36,15 @@ An enterprise-grade WordPress forum engine, topic dispatcher, and community boar
 | `POST` | `/wp-json/xophz-compass/v1/subscriptions` | Update user subscribed boards |
 | `GET` | `/wp-json/xophz-bulletin-board/v1/pulse` | Aggregated global activity pulse |
 
+## Two-Way Discord Forum Sync
+
+Boards (`cafeteria_board`) can be mapped to Discord forum channels using the `discord_channel_id` term meta field in WP Admin (**Topics > Boards**).
+
+- **Credentials (WP Connectors API):** Configure `Discord Forum Bot Token` (`discord_bot_token`) and `Discord Forum Webhook URL` (`discord_forum_webhook_url`) under **Settings > Connectors** (or via `DISCORD_BOT_TOKEN` / `DISCORD_FORUM_WEBHOOK_URL` environment variables or constants).
+- **Inbound Sync:** WP-Cron polls active and recently archived threads every minute (`xophz_bb_discord_sync_cron`), importing new threads as `cafeteria_topic` posts and replies as WordPress comments. Authors are matched via Event Horizon's `discord_oauth_id` user meta; unlinked Discord users appear as guests.
+- **Outbound Sync:** Publishing a `cafeteria_topic` in a mapped board creates a Discord forum thread via the Bot API; posting a reply mirrors it into the thread via the channel webhook with the member's display name and avatar.
+- **Loop Prevention:** Synced topics and comments record `_discord_thread_id` and `_discord_message_id`, and inbound polling ignores messages originating from our own webhook ID.
+
 ## License
 
 GPL-2.0+

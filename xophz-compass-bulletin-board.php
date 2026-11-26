@@ -51,6 +51,9 @@ function activate_xophz_compass_bulletin_board() {
  * The code that runs during plugin deactivation.
  */
 function deactivate_xophz_compass_bulletin_board() {
+	if ( class_exists( 'Xophz_Compass_Bulletin_Board_Discord_Sync' ) ) {
+		Xophz_Compass_Bulletin_Board_Discord_Sync::unschedule_cron();
+	}
 	flush_rewrite_rules();
 }
 
