@@ -18,6 +18,7 @@ class Xophz_Compass_Bulletin_Board_Discord_Connectors {
 
 	const BOT_TOKEN   = 'discord_bot_token';
 	const WEBHOOK_URL = 'discord_forum_webhook_url';
+	const BOT_SECRET  = 'discord_bot_secret';
 
 	/**
 	 * Hook connector registration after core and other plugins.
@@ -55,6 +56,16 @@ class Xophz_Compass_Bulletin_Board_Discord_Connectors {
 			'DISCORD_FORUM_WEBHOOK_URL',
 			'https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks'
 		);
+
+		self::register_once(
+			$registry,
+			self::BOT_SECRET,
+			'Discord Bot Shared Secret',
+			'Shared secret authenticating requests from the Hall of the Gods Cloudflare Worker Discord bot.',
+			'compass_discord_bot_secret',
+			'DISCORD_BOT_SECRET',
+			'https://developers.cloudflare.com/workers/configuration/secrets/'
+		);
 	}
 
 	/**
@@ -73,6 +84,28 @@ class Xophz_Compass_Bulletin_Board_Discord_Connectors {
 	 */
 	public static function get_webhook_url() {
 		return self::get_key( self::WEBHOOK_URL );
+	}
+
+	/**
+	 * Return the shared secret for the external Discord bot Worker.
+	 * Falls back to direct env/constant/option lookup if Connectors API is unavailable.
+	 *
+	 * @return string
+	 */
+	public static function get_bot_secret() {
+		$secret = self::get_key( self::BOT_SECRET );
+		if ( '' !== $secret ) {
+			return $secret;
+		}
+		$env_val = getenv( 'DISCORD_BOT_SECRET' );
+		if ( is_string( $env_val ) && '' !== trim( $env_val ) ) {
+			return trim( $env_val );
+		}
+		if ( defined( 'DISCORD_BOT_SECRET' ) && is_string( DISCORD_BOT_SECRET ) && '' !== trim( DISCORD_BOT_SECRET ) ) {
+			return trim( DISCORD_BOT_SECRET );
+		}
+		$opt_val = get_option( 'compass_discord_bot_secret', '' );
+		return is_string( $opt_val ) ? trim( $opt_val ) : '';
 	}
 
 	/**
