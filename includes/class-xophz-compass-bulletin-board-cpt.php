@@ -57,6 +57,12 @@ class Xophz_Compass_Bulletin_Board_CPT {
 			'show_in_rest'      => true,
 			'rest_base'         => 'cafeteria_board',
 			'rewrite'           => array( 'slug' => 'board' ),
+			'capabilities'      => array(
+				'manage_terms' => 'manage_options',
+				'edit_terms'   => 'manage_options',
+				'delete_terms' => 'manage_options',
+				'assign_terms' => 'read',
+			),
 		);
 
 		register_taxonomy( self::TAXONOMY, array( self::POST_TYPE ), $tax_args );
