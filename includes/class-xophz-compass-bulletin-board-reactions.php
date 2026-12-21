@@ -161,11 +161,13 @@ class Xophz_Compass_Bulletin_Board_Reactions {
 			$written = $is_post ? add_post_meta( $id, self::META_KEY, $value ) : add_comment_meta( $id, self::META_KEY, $value );
 		}
 
-		if ( false === $written ) {
+		$rows = $is_post ? get_post_meta( $id, self::META_KEY ) : get_comment_meta( $id, self::META_KEY );
+		// A meta filter can short-circuit the write and still report success, so check what was stored.
+		$has_now = in_array( $value, (array) $rows, true );
+		if ( false === $written || $has_now === $had ) {
 			return new WP_Error( 'reaction_not_saved', 'Your reaction could not be saved. Try again.', array( 'status' => 500 ) );
 		}
 
-		$rows    = $is_post ? get_post_meta( $id, self::META_KEY ) : get_comment_meta( $id, self::META_KEY );
 		$summary = self::summarize( $rows );
 
 		/**
