@@ -63,6 +63,7 @@ class Xophz_Compass_Bulletin_Board extends Xophz_Compass_Plugin_Base {
 	private function load_dependencies() {
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-bulletin-board-cpt.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-bulletin-board-rest.php';
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-bulletin-board-reactions.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-bulletin-board-discord-connectors.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-bulletin-board-discord-sync.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-bulletin-board-discord-rest.php';
@@ -82,6 +83,7 @@ class Xophz_Compass_Bulletin_Board extends Xophz_Compass_Plugin_Base {
 	private function init_components() {
 		Xophz_Compass_Bulletin_Board_CPT::init();
 		Xophz_Compass_Bulletin_Board_REST::init();
+		Xophz_Compass_Bulletin_Board_Reactions::init();
 		Xophz_Compass_Bulletin_Board_Discord_Connectors::init();
 		Xophz_Compass_Bulletin_Board_Discord_Sync::init();
 		Xophz_Compass_Bulletin_Board_Discord_REST::init();
