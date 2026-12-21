@@ -35,6 +35,11 @@ An enterprise-grade WordPress forum engine, topic dispatcher, and community boar
 | `GET` | `/wp-json/xophz-compass/v1/subscriptions` | Retrieve user subscribed boards |
 | `POST` | `/wp-json/xophz-compass/v1/subscriptions` | Update user subscribed boards |
 | `GET` | `/wp-json/xophz-bulletin-board/v1/pulse` | Aggregated global activity pulse |
+| `POST` | `/wp-json/xophz-bulletin-board/v1/reactions` | Toggle the member's reaction on a topic or reply (`target`: `topic`\|`reply`, `id`, `reaction`) |
+
+## Reactions
+
+Members react to topics and replies with one tap. Topics and their comments carry a `reactions` REST field, `{ counts: { like: 2 }, mine: ["like"] }`, so lists and threads get them with no extra request. Keys: `like`, `love`, `haha`, `wow`, `fire`, `cheer` (filter `xophz_bb_reaction_keys`). Each reaction is one `_xophz_reaction` meta row (`<user id>:<key>`), and a topic's `_xophz_upvotes` follows its reaction total, which the Global Pulse reports. `xophz_bb_reaction_toggled` fires after each toggle.
 
 ## Two-Way Discord Forum Sync
 
