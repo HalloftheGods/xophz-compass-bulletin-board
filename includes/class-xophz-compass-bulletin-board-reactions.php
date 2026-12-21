@@ -5,8 +5,8 @@
  *
  * One-tap emoji reactions on forum topics and their replies. Each reaction is one meta row
  * (`_xophz_reaction` = "<user id>:<key>") on the topic post or the reply comment, so a toggle is a single
- * add or delete and two members reacting at once never overwrite each other. Topics also keep
- * `_xophz_upvotes` in step with their reaction total, which the Global Pulse already reports.
+ * add or delete and two members reacting at once never overwrite each other. The Global Pulse counts a
+ * topic's upvotes from these rows (see `total_for_topic()`), so there is no stored total to drift.
  *
  * REST:
  *   - `reactions` field on `cafeteria_topic` posts and on their comments: `{ counts: {key: n}, mine: [key] }`
@@ -23,9 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Xophz_Compass_Bulletin_Board_Reactions {
 
-	const POST_TYPE    = 'cafeteria_topic';
-	const META_KEY     = '_xophz_reaction';
-	const UPVOTES_META = '_xophz_upvotes';
+	const POST_TYPE = 'cafeteria_topic';
+	const META_KEY  = '_xophz_reaction';
 
 	/** The reactions members can pick, in display order. Keep in step with REACTIONS in packages/forum. */
 	const DEFAULT_KEYS = array( 'like', 'love', 'haha', 'wow', 'fire', 'cheer' );
@@ -110,7 +109,8 @@ class Xophz_Compass_Bulletin_Board_Reactions {
 		$counts  = array();
 		$mine    = array();
 
-		foreach ( (array) $rows as $row ) {
+		// A member double-firing the same toggle from two tabs can leave a duplicate row; count it once.
+		foreach ( array_unique( array_map( 'strval', (array) $rows ) ) as $row ) {
 			$parts = explode( ':', (string) $row, 2 );
 			if ( 2 !== count( $parts ) ) {
 				continue;
@@ -154,18 +154,19 @@ class Xophz_Compass_Bulletin_Board_Reactions {
 		$rows    = $is_post ? get_post_meta( $id, self::META_KEY ) : get_comment_meta( $id, self::META_KEY );
 		$had     = in_array( $value, (array) $rows, true );
 
+		// Removing deletes every matching row, which also clears any duplicate left by a concurrent add.
 		if ( $had ) {
-			$is_post ? delete_post_meta( $id, self::META_KEY, $value ) : delete_comment_meta( $id, self::META_KEY, $value );
+			$written = $is_post ? delete_post_meta( $id, self::META_KEY, $value ) : delete_comment_meta( $id, self::META_KEY, $value );
 		} else {
-			$is_post ? add_post_meta( $id, self::META_KEY, $value ) : add_comment_meta( $id, self::META_KEY, $value );
+			$written = $is_post ? add_post_meta( $id, self::META_KEY, $value ) : add_comment_meta( $id, self::META_KEY, $value );
+		}
+
+		if ( false === $written ) {
+			return new WP_Error( 'reaction_not_saved', 'Your reaction could not be saved. Try again.', array( 'status' => 500 ) );
 		}
 
 		$rows    = $is_post ? get_post_meta( $id, self::META_KEY ) : get_comment_meta( $id, self::META_KEY );
 		$summary = self::summarize( $rows );
-
-		if ( $is_post ) {
-			update_post_meta( $id, self::UPVOTES_META, array_sum( (array) $summary['counts'] ) );
-		}
 
 		/**
 		 * Fires after a member adds or removes a reaction.
@@ -179,6 +180,12 @@ class Xophz_Compass_Bulletin_Board_Reactions {
 		do_action( 'xophz_bb_reaction_toggled', $target, $id, $reaction, ! $had, $user_id );
 
 		return rest_ensure_response( $summary );
+	}
+
+	/** How many reactions a topic has in all, counted from its rows. The Global Pulse reports it as upvotes. */
+	public static function total_for_topic( $post_id ) {
+		$summary = self::summarize( get_post_meta( (int) $post_id, self::META_KEY ) );
+		return (int) array_sum( (array) $summary['counts'] );
 	}
 
 	/** The topic a reply belongs to, or 0 when the reply is missing or not approved. */

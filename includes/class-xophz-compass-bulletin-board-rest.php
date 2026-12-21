@@ -288,7 +288,9 @@ class Xophz_Compass_Bulletin_Board_REST {
 			$terms = wp_get_post_terms( $post->ID, self::TAXONOMY );
 			$primary_term = ! empty( $terms ) ? $terms[0] : null;
 			$comments_count = wp_count_comments( $post->ID );
-			$upvotes = intval( get_post_meta( $post->ID, '_xophz_upvotes', true ) ?: 0 );
+			$upvotes = class_exists( 'Xophz_Compass_Bulletin_Board_Reactions' )
+				? Xophz_Compass_Bulletin_Board_Reactions::total_for_topic( $post->ID )
+				: intval( get_post_meta( $post->ID, '_xophz_upvotes', true ) ?: 0 );
 
 			$board_icon = $primary_term ? get_term_meta( $primary_term->term_id, 'board_icon', true ) : 'fal fa-comments';
 
